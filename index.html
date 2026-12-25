@@ -4,69 +4,136 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>متجري</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:light;--bg:#eef4f3;--card:#fff;--ink:#102a2c;--brand:#0f6e73;--hot:#f2b134}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1f21;--card:#173033;--ink:#e8f3f2;--brand:#2f9ea3}}
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
-header{font-size:24px;font-weight:800;margin-bottom:12px}
-input{width:100%;padding:14px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-button{border:0;font:inherit;color:var(--ink);background:var(--card);border-radius:18px;cursor:pointer}
-.cat{padding:14px 4px;font-size:14px}
-.cat span{display:block;font-size:40px;margin-bottom:6px}
-.item{display:flex;justify-content:space-between;width:100%;padding:16px;margin-top:10px;text-align:start}
-.item b{color:var(--brand)}
-.back{background:var(--hot);color:#102a2c;padding:10px 18px;margin-top:14px}
+:root{color-scheme:light;--bg:#f5e9ec;--card:#fff;--ink:#1f1a2e;--soft:#75707f;--brand:#e32d24;--gold:#ffc247}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1a1214;--card:#2a1e21;--ink:#f8eef0;--soft:#bfaab0;--brand:#e8473f}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;padding-bottom:110px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.avatar{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#a8929a);color:#fff;font-weight:900}
+#hello{flex:1;font-weight:900}
+.wallet{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:30px;padding-inline-start:14px;font-weight:900;overflow:hidden}
+.wallet b{background:var(--brand);color:#fff;padding:6px 15px;font-size:20px}
+nav{position:fixed;bottom:10px;inset-inline:10px;display:flex;background:var(--card);border-radius:32px;padding:6px;box-shadow:0 6px 24px rgba(120,20,20,.2)}
+nav button{flex:1;border-radius:26px;padding:6px 0;font-size:12px;font-weight:700;color:var(--soft)}
+nav span{display:block;font-size:22px}
+nav .on{background:var(--brand);color:#fff}
+.tile img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.search{display:block;width:calc(100% - 32px);margin:0 16px;padding:15px 18px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:inherit;box-shadow:0 6px 16px rgba(120,20,20,.12)}
+main{padding:0 16px}
+h2{border-inline-start:5px solid var(--brand);padding-inline-start:10px;font-size:18px;margin:20px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.cat{font-size:13px;font-weight:700}
+.tile{display:grid;place-items:center;aspect-ratio:1;border-radius:20px;font-size:36px;margin-bottom:6px;background:var(--c)}
+.item{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:20px;padding:12px;margin-bottom:10px;text-align:start}
+.item .tile{width:56px;font-size:28px;margin:0;border-radius:16px}
+.info{flex:1;font-weight:700}
+.info small{display:block;color:var(--soft);font-weight:500}
+.buy{background:var(--brand);color:#fff;border-radius:12px;padding:6px 14px;font-weight:900;font-size:13px}
+.box{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:10px}
+.box code{word-break:break-all;direction:ltr;text-align:center;font-weight:700}
+.box input{padding:12px;border-radius:12px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);font:inherit}
+.box .buy{padding:12px;font-size:15px}
+.back{color:var(--brand);font-weight:900;margin-top:16px}
 </style>
 </head>
 <body>
-<header>متجري 🛍️</header>
-<input id="q" placeholder="ابحث عن منتج..." aria-label="بحث">
+<header><span class="avatar" id="av">م</span><span id="hello">أهلاً بك</span>
+<button class="wallet" id="wallet"><span id="bal">0 ل.س</span><b>+</b></button></header>
+<input class="search" id="q" placeholder="🔍 ابحث عن منتج..." aria-label="بحث">
 <main id="view"></main>
+<nav>
+<button class="on" data-p="home"><span>🏠</span>الرئيسية</button>
+<button data-p="orders"><span>🕘</span>طلباتي</button>
+<button data-p="charge"><span>⚡</span>الشحن</button>
+<button data-p="me"><span>👤</span>حسابي</button>
+</nav>
 <script>
-// عدّل المنتجات هون، وانسخ نفس الرموز والأسعار لملف البوت
+// [الأيقونة، القسم، لون البطاقة، المنتجات: رمز، اسم، سعر]
 const DATA = [
- ["🎮","الألعاب",[["g1","شدات ببجي 60",15000],["g2","جواهر فري فاير 100",14000]]],
- ["📱","التطبيقات",[["a1","شحن تطبيق دردشة",20000]]],
- ["📶","الرصيد",[["r1","رصيد سيريتل 5000",5500],["r2","رصيد MTN 5000",5500]]],
- ["🎟️","الأكواد",[["c1","بطاقة Google Play 5$",70000]]],
- ["🌐","فواتير ADSL",[["d1","فاتورة إنترنت",30000]]],
- ["🎧","مستلزمات ألعاب",[["s1","سماعة ألعاب",90000]]]
+ ["🎮","الألعاب","#ffd9d2",[["g1","شدات ببجي 60",15000],["g2","جواهر فري فاير 100",14000]]],
+ ["📱","التطبيقات","#d8e6ff",[["a1","شحن تطبيق دردشة",20000]]],
+ ["📶","الرصيد","#fff0bd",[["r1","رصيد سيريتل 5000",5500],["r2","رصيد MTN 5000",5500]]],
+ ["🎟️","الأكواد","#e6dbff",[["c1","بطاقة Google Play 5$",70000]]],
+ ["🌐","فواتير ADSL","#cdf1e4",[["d1","فاتورة إنترنت",30000]]],
+ ["🎧","مستلزمات ألعاب","#ffdcef",[["s1","سماعة ألعاب",90000]]]
 ];
-const tg = window.Telegram.WebApp, view = document.getElementById("view"), q = document.getElementById("q");
-tg.ready(); tg.expand();
+const tg = window.Telegram?.WebApp, view = document.getElementById("view"), q = document.getElementById("q");
+tg?.ready(); tg?.expand();
+// البوت بيبعت الاسم والرقم والرصيد بالرابط (للعرض بس)
+const P = new URLSearchParams(location.search);
+const user = P.get("id") ? {id:P.get("id"), first_name:P.get("name") || "زبون"} : null;
+document.getElementById("bal").textContent = Number(P.get("bal") || 0).toLocaleString("en") + " ل.س";
+const SHAM = "eb10196e9b82770826438b78b1916ca2";
+if (user) {
+  document.getElementById("hello").textContent = user.first_name;
+  document.getElementById("av").textContent = user.first_name[0];
+}
 
-function el(tag, cls, text){const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e}
+function el(tag, cls, ...kids){const e=document.createElement(tag);e.className=cls;e.append(...kids);return e}
+// لصور الأقسام: ارفع الصورة على المستودع واكتب اسمها هون، مثل "الألعاب":"games.jpg"
+const IMAGES = {"الألعاب": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23c9262c%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%2222%22%20fill%3D%22%23e8453a%22/%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2211%22%20y%3D%2222%22%20width%3D%2242%22%20height%3D%2224%22%20rx%3D%2212%22/%3E%3Cpath%20d%3D%22M22%2028v12M16%2034h12%22%20stroke%3D%22%23c9262c%22/%3E%3Cg%20fill%3D%22%23c9262c%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2231%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2238%22%20r%3D%223%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E", "التطبيقات": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23c9262c%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%2222%22%20fill%3D%22%23e8453a%22/%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%223%22/%3E%3Crect%20x%3D%2235%22%20y%3D%2214%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%227%22/%3E%3Crect%20x%3D%2214%22%20y%3D%2235%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%223%22/%3E%3Crect%20x%3D%2235%22%20y%3D%2235%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%223%22/%3E%3C/g%3E%3C/svg%3E", "الرصيد": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23c9262c%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%2222%22%20fill%3D%22%23e8453a%22/%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225%22%3E%3Cpath%20d%3D%22M18%2046v-6M28%2046V34M38%2046V26M48%2046V18%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E", "الأكواد": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23c9262c%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%2222%22%20fill%3D%22%23e8453a%22/%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2211%22%20y%3D%2218%22%20width%3D%2242%22%20height%3D%2228%22%20rx%3D%225%22/%3E%3Cpath%20d%3D%22M19%2038h4M29%2038h4M39%2038h6M19%2027h14%22%20stroke%3D%22%23c9262c%22/%3E%3C/g%3E%3C/svg%3E", "فواتير ADSL": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23c9262c%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%2222%22%20fill%3D%22%23e8453a%22/%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2211%22%20y%3D%2237%22%20width%3D%2242%22%20height%3D%2214%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M19%2037V24M45%2037V24%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M26%2025q6-6%2012%200M22%2018q10-10%2020%200%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M19%2044h2M28%2044h2%22%20stroke%3D%22%23c9262c%22/%3E%3C/g%3E%3C/svg%3E", "مستلزمات ألعاب": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23c9262c%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%2222%22%20fill%3D%22%23e8453a%22/%3E%3Cg%20fill%3D%22%23fff%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2040v-7a17%2017%200%200%201%2034%200v7%22%20fill%3D%22none%22/%3E%3Crect%20x%3D%2212%22%20y%3D%2236%22%20width%3D%2210%22%20height%3D%2215%22%20rx%3D%224%22/%3E%3Crect%20x%3D%2242%22%20y%3D%2236%22%20width%3D%2210%22%20height%3D%2215%22%20rx%3D%224%22/%3E%3C/g%3E%3C/svg%3E"};
+function tile(icon,color,title){const t=el("span","tile",icon);
+  if(IMAGES[title]){const i=el("img","");i.src=IMAGES[title];i.alt="";t.replaceChildren(i)}t.style.setProperty("--c",color);return t}
 
-function itemButton([id,name,price]){
-  const b = el("button","item");
-  b.append(el("span","",name), el("b","",price.toLocaleString("en")+" ل.س"));
-  b.onclick = () => tg.showConfirm("تطلب " + name + "؟", ok => { if(ok) tg.sendData(id); });
+function item([id,name,price],icon,color){
+  const b = el("button","item", tile(icon,color),
+    el("span","info",name, el("small","",price.toLocaleString("en")+" ل.س")),
+    el("span","buy","اطلب"));
+  b.onclick = () => tg?.showConfirm(`تطلب ${name}؟`, ok => { if(ok) tg.sendData(id); });
   return b;
 }
 function home(){
-  const grid = el("div","grid");
-  DATA.forEach(([icon,title,items]) => {
-    const b = el("button","cat");
-    b.append(el("span","",icon), title);
-    b.onclick = () => category(title,items);
-    grid.append(b);
-  });
-  view.replaceChildren(grid);
+  const grid = el("div","grid", ...DATA.map(([icon,title,color,items]) => {
+    const b = el("button","cat", tile(icon,color,title), title);
+    b.onclick = () => category(icon,title,color,items);
+    return b;
+  }));
+  view.replaceChildren(el("h2","","الأقسام"), grid);
 }
-function category(title,items){
-  const back = el("button","back","رجوع");
+function category(icon,title,color,items){
+  const back = el("button","back","رجوع للأقسام");
   back.onclick = home;
-  view.replaceChildren(back, el("h3","",title), ...items.map(itemButton));
+  view.replaceChildren(back, el("h2","",title), ...items.map(i => item(i,icon,color)));
 }
 q.oninput = () => {
   const s = q.value.trim().toLowerCase();
   if(!s) return home();
-  const found = DATA.flatMap(c => c[2]).filter(i => i[1].toLowerCase().includes(s));
-  view.replaceChildren(...(found.length ? found.map(itemButton) : [el("p","","ما في منتج بهالاسم")]));
+  const found = DATA.flatMap(([icon,,color,items]) =>
+    items.filter(i => i[1].toLowerCase().includes(s)).map(i => item(i,icon,color)));
+  view.replaceChildren(el("h2","","نتائج البحث"), ...(found.length ? found : ["ما في منتج بهالاسم"]));
 };
+const nav = document.querySelectorAll("nav button");
+function page(p){
+  nav.forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  q.value = ""; q.hidden = p !== "home";
+  if(p === "home") return home();
+  if(p === "charge") return charge();
+  const text = {orders:["طلباتي","سجل الطلبات قريباً."], charge:["الشحن","شحن الرصيد قريباً."],
+    me:["حسابي", user ? `${user.first_name}، رقم حسابك ${user.id}` : "افتح المتجر من البوت."]}[p];
+  view.replaceChildren(el("h2","",text[0]), el("p","",text[1]));
+}
+function charge(){
+  const code = el("code","",SHAM);
+  const copy = el("button","buy","نسخ الكود");
+  copy.onclick = () => navigator.clipboard?.writeText(SHAM).then(() => copy.textContent = "انتسخ ✅");
+  const amount = el("input",""), ref = el("input","");
+  amount.placeholder = "المبلغ المحوّل (ل.س)"; amount.inputMode = "numeric";
+  ref.placeholder = "رقم عملية التحويل"; ref.maxLength = 40;
+  const send = el("button","buy","أرسل طلب الشحن");
+  send.onclick = () => {
+    const a = parseInt(amount.value, 10), r = ref.value.trim();
+    if(!(a > 0) || !r) return tg?.showAlert("اكتب المبلغ ورقم العملية");
+    tg?.sendData(JSON.stringify({a, r}));
+  };
+  view.replaceChildren(el("h2","","الشحن عبر شام كاش"),
+    el("div","box", "١. حوّل المبلغ لهالكود:", code, copy, "٢. عبّي بيانات التحويل:", amount, ref, send));
+}
+nav.forEach(b => b.onclick = () => page(b.dataset.p));
+document.getElementById("wallet").onclick = () => page("charge");
 home();
 </script>
 </body>
